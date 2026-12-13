@@ -1,0 +1,731 @@
+SQL>
+SQL> SELECT TO_CHAR(SYSDATE,'YYYY-MM-DD HH24:MI:SS') AS run_datetime,
+  2         SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
+  3         SYS_CONTEXT('USERENV','SESSION_USER') AS session_user
+  4  FROM dual;
+
+RUN_DATETIME
+-------------------
+PDB_NAME
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SESSION_USER
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+2026-12-13 09:10:19
+I_28278_KINTRACE_DB
+UMWARIWASE_ADMIN
+
+
+1 row selected.
+
+SQL>
+SQL> -- Every constraint is named and ENABLED VALIDATE.
+SQL> -- PK/UQ indexes are stored in KINTRACE_IDX.
+SQL>
+SQL> PROMPT == STATE ==
+== STATE ==
+SQL>
+SQL> ALTER TABLE state ADD CONSTRAINT pk_state PRIMARY KEY (state_id)
+  2    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table STATE altered.
+
+SQL>
+SQL> ALTER TABLE state ADD CONSTRAINT uq_state_state_name UNIQUE (state_name)
+  2    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table STATE altered.
+
+SQL>
+SQL>
+SQL> PROMPT == LOCATION ==
+== LOCATION ==
+SQL>
+SQL> ALTER TABLE location ADD CONSTRAINT pk_location PRIMARY KEY (location_id)
+  2    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table LOCATION altered.
+
+SQL>
+SQL> ALTER TABLE location ADD CONSTRAINT uq_location_state_municipality
+  2    UNIQUE (state_id, municipality_or_zone)
+  3    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table LOCATION altered.
+
+SQL>
+SQL> ALTER TABLE location ADD CONSTRAINT fk_location_state
+  2    FOREIGN KEY (state_id)
+  3    REFERENCES state (state_id) ENABLE VALIDATE;
+
+Table LOCATION altered.
+
+SQL>
+SQL>
+SQL> PROMPT == FACILITY ==
+== FACILITY ==
+SQL>
+SQL> ALTER TABLE facility ADD CONSTRAINT pk_facility PRIMARY KEY (facility_id)
+  2    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table FACILITY altered.
+
+SQL>
+SQL> ALTER TABLE facility ADD CONSTRAINT uq_facility_facility_name UNIQUE (facility_name)
+  2    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table FACILITY altered.
+
+SQL>
+SQL> ALTER TABLE facility ADD CONSTRAINT ck_facility_facility_type
+  2    CHECK (facility_type IN ('HOSPITAL','MORTUARY')) ENABLE VALIDATE;
+
+Table FACILITY altered.
+
+SQL>
+SQL>
+SQL> PROMPT == DECEASED_PERSON ==
+== DECEASED_PERSON ==
+SQL>
+SQL> ALTER TABLE deceased_person ADD CONSTRAINT pk_deceased_person PRIMARY KEY (person_id)
+  2    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table DECEASED_PERSON altered.
+
+SQL>
+SQL> ALTER TABLE deceased_person ADD CONSTRAINT uq_deceased_person_id_number UNIQUE (id_number)
+  2    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table DECEASED_PERSON altered.
+
+SQL>
+SQL> ALTER TABLE deceased_person ADD CONSTRAINT ck_deceased_person_id_number
+  2    CHECK (REGEXP_LIKE(id_number, '^[0-9]{16}$')) ENABLE VALIDATE;
+
+Table DECEASED_PERSON altered.
+
+SQL>
+SQL> ALTER TABLE deceased_person ADD CONSTRAINT ck_deceased_person_gender
+  2    CHECK (gender IN ('MASCULINO','FEMENINO','FEMENINO TRANS (MUJER TRANS)')) ENABLE VALIDATE;
+
+Table DECEASED_PERSON altered.
+
+SQL>
+SQL> ALTER TABLE deceased_person ADD CONSTRAINT ck_deceased_person_birth_year
+  2    CHECK (birth_year BETWEEN 1900 AND 2026) ENABLE VALIDATE;
+
+Table DECEASED_PERSON altered.
+
+SQL>
+SQL> ALTER TABLE deceased_person ADD CONSTRAINT ck_deceased_person_age_min
+  2    CHECK (age_min BETWEEN 0 AND 120) ENABLE VALIDATE;
+
+Table DECEASED_PERSON altered.
+
+SQL>
+SQL> ALTER TABLE deceased_person ADD CONSTRAINT ck_deceased_person_age_max
+  2    CHECK (age_max BETWEEN 0 AND 120) ENABLE VALIDATE;
+
+Table DECEASED_PERSON altered.
+
+SQL>
+SQL> ALTER TABLE deceased_person ADD CONSTRAINT ck_deceased_person_age_range
+  2    CHECK (age_min <= age_max) ENABLE VALIDATE;
+
+Table DECEASED_PERSON altered.
+
+SQL>
+SQL> ALTER TABLE deceased_person ADD CONSTRAINT ck_deceased_person_height_m
+  2    CHECK (height_m BETWEEN 0.30 AND 2.50) ENABLE VALIDATE;
+
+Table DECEASED_PERSON altered.
+
+SQL>
+SQL> ALTER TABLE deceased_person ADD CONSTRAINT fk_deceased_person_birth_state
+  2    FOREIGN KEY (birth_state_id)
+  3    REFERENCES state (state_id) ON DELETE SET NULL ENABLE VALIDATE;
+
+Table DECEASED_PERSON altered.
+
+SQL>
+SQL> ALTER TABLE deceased_person ADD CONSTRAINT fk_deceased_person_electoral_state
+  2    FOREIGN KEY (electoral_state_id)
+  3    REFERENCES state (state_id) ON DELETE SET NULL ENABLE VALIDATE;
+
+Table DECEASED_PERSON altered.
+
+SQL>
+SQL>
+SQL> PROMPT == FORENSIC_CASE ==
+== FORENSIC_CASE ==
+SQL>
+SQL> ALTER TABLE forensic_case ADD CONSTRAINT pk_forensic_case PRIMARY KEY (case_id)
+  2    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table FORENSIC_CASE altered.
+
+SQL>
+SQL> ALTER TABLE forensic_case ADD CONSTRAINT ck_forensic_case_claim_status
+  2    CHECK (claim_status IN ('UNCLAIMED','CLAIMED')) ENABLE VALIDATE;
+
+Table FORENSIC_CASE altered.
+
+SQL>
+SQL> ALTER TABLE forensic_case ADD CONSTRAINT ck_forensic_case_admission_year
+  2    CHECK (admission_year BETWEEN 2005 AND 2026) ENABLE VALIDATE;
+
+Table FORENSIC_CASE altered.
+
+SQL>
+SQL> ALTER TABLE forensic_case ADD CONSTRAINT ck_forensic_case_admission_identity
+  2    CHECK (admission_identity IN ('UNIDENTIFIED_AT_ADMISSION','NAME_SUPPRESSED')) ENABLE VALIDATE;
+
+Table FORENSIC_CASE altered.
+
+SQL>
+SQL> ALTER TABLE forensic_case ADD CONSTRAINT ck_forensic_case_capture_date
+  2    CHECK (record_capture_date >= DATE '2005-01-01') ENABLE VALIDATE;
+
+Table FORENSIC_CASE altered.
+
+SQL>
+SQL> ALTER TABLE forensic_case ADD CONSTRAINT ck_forensic_case_claim_consistency
+  2    CHECK (
+  3      (claim_status = 'CLAIMED' AND claimed_at IS NOT NULL)
+  4      OR
+  5      (claim_status = 'UNCLAIMED' AND claimed_at IS NULL)
+  6    ) ENABLE VALIDATE;
+
+Table FORENSIC_CASE altered.
+
+SQL>
+SQL> ALTER TABLE forensic_case ADD CONSTRAINT ck_forensic_case_claimed_at
+  2    CHECK (claimed_at IS NULL OR claimed_at >= registered_at) ENABLE VALIDATE;
+
+Table FORENSIC_CASE altered.
+
+SQL>
+SQL> ALTER TABLE forensic_case ADD CONSTRAINT fk_forensic_case_person
+  2    FOREIGN KEY (person_id)
+  3    REFERENCES deceased_person (person_id) ENABLE VALIDATE;
+
+Table FORENSIC_CASE altered.
+
+SQL>
+SQL> ALTER TABLE forensic_case ADD CONSTRAINT fk_forensic_case_location
+  2    FOREIGN KEY (location_id)
+  3    REFERENCES location (location_id) ENABLE VALIDATE;
+
+Table FORENSIC_CASE altered.
+
+SQL>
+SQL> ALTER TABLE forensic_case ADD CONSTRAINT fk_forensic_case_facility
+  2    FOREIGN KEY (facility_id)
+  3    REFERENCES facility (facility_id) ENABLE VALIDATE;
+
+Table FORENSIC_CASE altered.
+
+SQL>
+SQL>
+SQL> PROMPT == IDENTIFYING_MARK ==
+== IDENTIFYING_MARK ==
+SQL>
+SQL> ALTER TABLE identifying_mark ADD CONSTRAINT pk_identifying_mark PRIMARY KEY (mark_id)
+  2    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table IDENTIFYING_MARK altered.
+
+SQL>
+SQL> ALTER TABLE identifying_mark ADD CONSTRAINT ck_identifying_mark_mark_type
+  2    CHECK (mark_type IN ('SIGN','SCAR','TATTOO')) ENABLE VALIDATE;
+
+Table IDENTIFYING_MARK altered.
+
+SQL>
+SQL> ALTER TABLE identifying_mark ADD CONSTRAINT fk_identifying_mark_person
+  2    FOREIGN KEY (person_id)
+  3    REFERENCES deceased_person (person_id) ON DELETE CASCADE ENABLE VALIDATE;
+
+Table IDENTIFYING_MARK altered.
+
+SQL>
+SQL>
+SQL> PROMPT == BELONGING ==
+== BELONGING ==
+SQL>
+SQL> ALTER TABLE belonging ADD CONSTRAINT pk_belonging PRIMARY KEY (belonging_id)
+  2    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table BELONGING altered.
+
+SQL>
+SQL> ALTER TABLE belonging ADD CONSTRAINT ck_belonging_belonging_type
+  2    CHECK (belonging_type IN ('CLOTHING_OR_ACCESSORY','OTHER_OBJECT')) ENABLE VALIDATE;
+
+Table BELONGING altered.
+
+SQL>
+SQL> ALTER TABLE belonging ADD CONSTRAINT fk_belonging_case
+  2    FOREIGN KEY (case_id)
+  3    REFERENCES forensic_case (case_id) ON DELETE CASCADE ENABLE VALIDATE;
+
+Table BELONGING altered.
+
+SQL>
+SQL>
+SQL> PROMPT == RELATIVE ==
+== RELATIVE ==
+SQL>
+SQL> ALTER TABLE relative ADD CONSTRAINT pk_relative PRIMARY KEY (relative_id)
+  2    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table RELATIVE altered.
+
+SQL>
+SQL> ALTER TABLE relative ADD CONSTRAINT uq_relative_id_number UNIQUE (id_number)
+  2    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table RELATIVE altered.
+
+SQL>
+SQL> ALTER TABLE relative ADD CONSTRAINT ck_relative_id_number
+  2    CHECK (REGEXP_LIKE(id_number, '^[0-9]{16}$')) ENABLE VALIDATE;
+
+Table RELATIVE altered.
+
+SQL>
+SQL> ALTER TABLE relative ADD CONSTRAINT ck_relative_phone
+  2    CHECK (REGEXP_LIKE(phone, '^\+[0-9]{8,15}$')) ENABLE VALIDATE;
+
+Table RELATIVE altered.
+
+SQL>
+SQL> ALTER TABLE relative ADD CONSTRAINT ck_relative_email
+  2    CHECK (email IS NULL OR email LIKE '%@%') ENABLE VALIDATE;
+
+Table RELATIVE altered.
+
+SQL>
+SQL>
+SQL> PROMPT == DECEASED_RELATIVE ==
+== DECEASED_RELATIVE ==
+SQL>
+SQL> ALTER TABLE deceased_relative ADD CONSTRAINT pk_deceased_relative
+  2    PRIMARY KEY (person_id, relative_id)
+  3    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table DECEASED_RELATIVE altered.
+
+SQL>
+SQL> ALTER TABLE deceased_relative ADD CONSTRAINT ck_deceased_relative_relationship
+  2    CHECK (relationship IN ('PARENT','CHILD','SPOUSE','SIBLING','OTHER')) ENABLE VALIDATE;
+
+Table DECEASED_RELATIVE altered.
+
+SQL>
+SQL> ALTER TABLE deceased_relative ADD CONSTRAINT fk_deceased_relative_person
+  2    FOREIGN KEY (person_id)
+  3    REFERENCES deceased_person (person_id) ON DELETE CASCADE ENABLE VALIDATE;
+
+Table DECEASED_RELATIVE altered.
+
+SQL>
+SQL> ALTER TABLE deceased_relative ADD CONSTRAINT fk_deceased_relative_relative
+  2    FOREIGN KEY (relative_id)
+  3    REFERENCES relative (relative_id) ENABLE VALIDATE;
+
+Table DECEASED_RELATIVE altered.
+
+SQL>
+SQL>
+SQL> PROMPT == NOTIFICATION ==
+== NOTIFICATION ==
+SQL>
+SQL> ALTER TABLE notification ADD CONSTRAINT pk_notification PRIMARY KEY (notification_id)
+  2    USING INDEX TABLESPACE &v_proj._idx ENABLE VALIDATE;
+
+Table NOTIFICATION altered.
+
+SQL>
+SQL> ALTER TABLE notification ADD CONSTRAINT ck_notification_channel
+  2    CHECK (channel IN ('SMS','EMAIL')) ENABLE VALIDATE;
+
+Table NOTIFICATION altered.
+
+SQL>
+SQL> ALTER TABLE notification ADD CONSTRAINT ck_notification_status
+  2    CHECK (status IN ('PENDING','SENT','CANCELLED','FAILED')) ENABLE VALIDATE;
+
+Table NOTIFICATION altered.
+
+SQL>
+SQL> ALTER TABLE notification ADD CONSTRAINT ck_notification_sent_at
+  2    CHECK (
+  3      (status = 'SENT' AND sent_at IS NOT NULL)
+  4      OR
+  5      (status <> 'SENT' AND sent_at IS NULL)
+  6    ) ENABLE VALIDATE;
+
+Table NOTIFICATION altered.
+
+SQL>
+SQL> ALTER TABLE notification ADD CONSTRAINT fk_notification_case
+  2    FOREIGN KEY (case_id)
+  3    REFERENCES forensic_case (case_id) ON DELETE CASCADE ENABLE VALIDATE;
+
+Table NOTIFICATION altered.
+
+SQL>
+SQL> ALTER TABLE notification ADD CONSTRAINT fk_notification_relative
+  2    FOREIGN KEY (relative_id)
+  3    REFERENCES relative (relative_id) ON DELETE SET NULL ENABLE VALIDATE;
+
+Table NOTIFICATION altered.
+
+SQL>
+SQL>
+SQL> PROMPT == Rename system-generated NOT NULL constraint names ==
+== Rename system-generated NOT NULL constraint names ==
+SQL>
+SQL> BEGIN
+  2    FOR r IN (
+  3      SELECT c.table_name, c.constraint_name, cc.column_name
+  4      FROM user_constraints c
+  5      JOIN user_cons_columns cc
+  6        ON cc.constraint_name = c.constraint_name
+  7       AND cc.table_name = c.table_name
+  8      WHERE c.constraint_type = 'C'
+  9        AND c.generated = 'GENERATED NAME'
+ 10        AND c.table_name IN (
+ 11          'STATE','LOCATION','FACILITY','DECEASED_PERSON',
+ 12          'FORENSIC_CASE','IDENTIFYING_MARK','BELONGING',
+ 13          'RELATIVE','DECEASED_RELATIVE','NOTIFICATION'
+ 14        )
+ 15    ) LOOP
+ 16      EXECUTE IMMEDIATE
+ 17        'ALTER TABLE ' || r.table_name ||
+ 18        ' RENAME CONSTRAINT ' || r.constraint_name ||
+ 19        ' TO nn_' || LOWER(r.table_name) || '_' || LOWER(r.column_name);
+ 20    END LOOP;
+ 21  END;
+ 22  /
+
+PL/SQL procedure successfully completed.
+
+SQL>
+SQL> PROMPT == Proof: no system-generated constraint names remain (expected 0) ==
+== Proof: no system-generated constraint names remain (expected 0) ==
+SQL>
+SQL> SELECT COUNT(*) AS system_named_constraints
+  2  FROM user_constraints
+  3  WHERE generated = 'GENERATED NAME'
+  4    AND table_name IN (
+  5      'STATE','LOCATION','FACILITY','DECEASED_PERSON',
+  6      'FORENSIC_CASE','IDENTIFYING_MARK','BELONGING',
+  7      'RELATIVE','DECEASED_RELATIVE','NOTIFICATION'
+  8    );
+
+SYSTEM_NAMED_CONSTRAINTS
+------------------------
+                       0
+
+1 row selected.
+
+SQL>
+SQL>
+SQL> PROMPT == Proof: all constraints are ENABLED and VALIDATED ==
+== Proof: all constraints are ENABLED and VALIDATED ==
+SQL>
+SQL> SELECT table_name,
+  2         constraint_name,
+  3         constraint_type,
+  4         status,
+  5         validated
+  6  FROM user_constraints
+  7  WHERE table_name IN (
+  8    'STATE','LOCATION','FACILITY','DECEASED_PERSON',
+  9    'FORENSIC_CASE','IDENTIFYING_MARK','BELONGING',
+ 10    'RELATIVE','DECEASED_RELATIVE','NOTIFICATION'
+ 11  )
+ 12  ORDER BY table_name, constraint_type, constraint_name;
+
+TABLE_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+CONSTRAINT_NAME                                                                                                                  C STATUS   VALIDATED
+-------------------------------------------------------------------------------------------------------------------------------- - -------- -------------
+BELONGING
+CK_BELONGING_BELONGING_TYPE                                                                                                      C ENABLED  VALIDATED
+
+BELONGING
+NN_BELONGING_BELONGING_ID                                                                                                        C ENABLED  VALIDATED
+
+BELONGING
+NN_BELONGING_BELONGING_TYPE                                                                                                      C ENABLED  VALIDATED
+
+BELONGING
+NN_BELONGING_CASE_ID                                                                                                             C ENABLED  VALIDATED
+
+BELONGING
+PK_BELONGING                                                                                                                     P ENABLED  VALIDATED
+
+BELONGING
+FK_BELONGING_CASE                                                                                                                R ENABLED  VALIDATED
+
+DECEASED_PERSON
+CK_DECEASED_PERSON_AGE_MAX                                                                                                       C ENABLED  VALIDATED
+
+DECEASED_PERSON
+CK_DECEASED_PERSON_AGE_MIN                                                                                                       C ENABLED  VALIDATED
+
+DECEASED_PERSON
+CK_DECEASED_PERSON_AGE_RANGE                                                                                                     C ENABLED  VALIDATED
+
+DECEASED_PERSON
+CK_DECEASED_PERSON_BIRTH_YEAR                                                                                                    C ENABLED  VALIDATED
+
+DECEASED_PERSON
+CK_DECEASED_PERSON_GENDER                                                                                                        C ENABLED  VALIDATED
+
+DECEASED_PERSON
+CK_DECEASED_PERSON_HEIGHT_M                                                                                                      C ENABLED  VALIDATED
+
+DECEASED_PERSON
+CK_DECEASED_PERSON_ID_NUMBER                                                                                                     C ENABLED  VALIDATED
+
+DECEASED_PERSON
+NN_DECEASED_PERSON_FULL_NAME                                                                                                     C ENABLED  VALIDATED
+
+DECEASED_PERSON
+NN_DECEASED_PERSON_GENDER                                                                                                        C ENABLED  VALIDATED
+
+DECEASED_PERSON
+NN_DECEASED_PERSON_ID_NUMBER                                                                                                     C ENABLED  VALIDATED
+
+DECEASED_PERSON
+NN_DECEASED_PERSON_PERSON_ID                                                                                                     C ENABLED  VALIDATED
+
+DECEASED_PERSON
+PK_DECEASED_PERSON                                                                                                               P ENABLED  VALIDATED
+
+DECEASED_PERSON
+FK_DECEASED_PERSON_BIRTH_STATE                                                                                                   R ENABLED  VALIDATED
+
+DECEASED_PERSON
+FK_DECEASED_PERSON_ELECTORAL_STATE                                                                                               R ENABLED  VALIDATED
+
+DECEASED_PERSON
+UQ_DECEASED_PERSON_ID_NUMBER                                                                                                     U ENABLED  VALIDATED
+
+DECEASED_RELATIVE
+CK_DECEASED_RELATIVE_RELATIONSHIP                                                                                                C ENABLED  VALIDATED
+
+DECEASED_RELATIVE
+NN_DECEASED_RELATIVE_PERSON_ID                                                                                                   C ENABLED  VALIDATED
+
+DECEASED_RELATIVE
+NN_DECEASED_RELATIVE_RELATIONSHIP                                                                                                C ENABLED  VALIDATED
+
+DECEASED_RELATIVE
+NN_DECEASED_RELATIVE_RELATIVE_ID                                                                                                 C ENABLED  VALIDATED
+
+DECEASED_RELATIVE
+PK_DECEASED_RELATIVE                                                                                                             P ENABLED  VALIDATED
+
+DECEASED_RELATIVE
+FK_DECEASED_RELATIVE_PERSON                                                                                                      R ENABLED  VALIDATED
+
+DECEASED_RELATIVE
+FK_DECEASED_RELATIVE_RELATIVE                                                                                                    R ENABLED  VALIDATED
+
+FACILITY
+CK_FACILITY_FACILITY_TYPE                                                                                                        C ENABLED  VALIDATED
+
+FACILITY
+NN_FACILITY_CITY                                                                                                                 C ENABLED  VALIDATED
+
+FACILITY
+NN_FACILITY_FACILITY_ID                                                                                                          C ENABLED  VALIDATED
+
+FACILITY
+NN_FACILITY_FACILITY_NAME                                                                                                        C ENABLED  VALIDATED
+
+FACILITY
+NN_FACILITY_FACILITY_TYPE                                                                                                        C ENABLED  VALIDATED
+
+FACILITY
+PK_FACILITY                                                                                                                      P ENABLED  VALIDATED
+
+FACILITY
+UQ_FACILITY_FACILITY_NAME                                                                                                        U ENABLED  VALIDATED
+
+FORENSIC_CASE
+CK_FORENSIC_CASE_ADMISSION_IDENTITY                                                                                              C ENABLED  VALIDATED
+
+FORENSIC_CASE
+CK_FORENSIC_CASE_ADMISSION_YEAR                                                                                                  C ENABLED  VALIDATED
+
+FORENSIC_CASE
+CK_FORENSIC_CASE_CAPTURE_DATE                                                                                                    C ENABLED  VALIDATED
+
+FORENSIC_CASE
+CK_FORENSIC_CASE_CLAIMED_AT                                                                                                      C ENABLED  VALIDATED
+
+FORENSIC_CASE
+CK_FORENSIC_CASE_CLAIM_CONSISTENCY                                                                                               C ENABLED  VALIDATED
+
+FORENSIC_CASE
+CK_FORENSIC_CASE_CLAIM_STATUS                                                                                                    C ENABLED  VALIDATED
+
+FORENSIC_CASE
+NN_FORENSIC_CASE_CASE_ID                                                                                                         C ENABLED  VALIDATED
+
+FORENSIC_CASE
+NN_FORENSIC_CASE_CLAIM_STATUS                                                                                                    C ENABLED  VALIDATED
+
+FORENSIC_CASE
+NN_FORENSIC_CASE_FACILITY_ID                                                                                                     C ENABLED  VALIDATED
+
+FORENSIC_CASE
+NN_FORENSIC_CASE_LOCATION_ID                                                                                                     C ENABLED  VALIDATED
+
+FORENSIC_CASE
+NN_FORENSIC_CASE_PERSON_ID                                                                                                       C ENABLED  VALIDATED
+
+FORENSIC_CASE
+NN_FORENSIC_CASE_RECORD_CAPTURE_DATE                                                                                             C ENABLED  VALIDATED
+
+FORENSIC_CASE
+NN_FORENSIC_CASE_REGISTERED_AT                                                                                                   C ENABLED  VALIDATED
+
+FORENSIC_CASE
+PK_FORENSIC_CASE                                                                                                                 P ENABLED  VALIDATED
+
+FORENSIC_CASE
+FK_FORENSIC_CASE_FACILITY                                                                                                        R ENABLED  VALIDATED
+
+FORENSIC_CASE
+FK_FORENSIC_CASE_LOCATION                                                                                                        R ENABLED  VALIDATED
+
+FORENSIC_CASE
+FK_FORENSIC_CASE_PERSON                                                                                                          R ENABLED  VALIDATED
+
+IDENTIFYING_MARK
+CK_IDENTIFYING_MARK_MARK_TYPE                                                                                                    C ENABLED  VALIDATED
+
+IDENTIFYING_MARK
+NN_IDENTIFYING_MARK_MARK_ID                                                                                                      C ENABLED  VALIDATED
+
+IDENTIFYING_MARK
+NN_IDENTIFYING_MARK_MARK_TYPE                                                                                                    C ENABLED  VALIDATED
+
+IDENTIFYING_MARK
+NN_IDENTIFYING_MARK_PERSON_ID                                                                                                    C ENABLED  VALIDATED
+
+IDENTIFYING_MARK
+PK_IDENTIFYING_MARK                                                                                                              P ENABLED  VALIDATED
+
+IDENTIFYING_MARK
+FK_IDENTIFYING_MARK_PERSON                                                                                                       R ENABLED  VALIDATED
+
+LOCATION
+NN_LOCATION_LOCATION_ID                                                                                                          C ENABLED  VALIDATED
+
+LOCATION
+NN_LOCATION_STATE_ID                                                                                                             C ENABLED  VALIDATED
+
+LOCATION
+PK_LOCATION                                                                                                                      P ENABLED  VALIDATED
+
+LOCATION
+FK_LOCATION_STATE                                                                                                                R ENABLED  VALIDATED
+
+LOCATION
+UQ_LOCATION_STATE_MUNICIPALITY                                                                                                   U ENABLED  VALIDATED
+
+NOTIFICATION
+CK_NOTIFICATION_CHANNEL                                                                                                          C ENABLED  VALIDATED
+
+NOTIFICATION
+CK_NOTIFICATION_SENT_AT                                                                                                          C ENABLED  VALIDATED
+
+
+TABLE_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+CONSTRAINT_NAME                                                                                                                  C STATUS   VALIDATED
+-------------------------------------------------------------------------------------------------------------------------------- - -------- -------------
+NOTIFICATION
+CK_NOTIFICATION_STATUS                                                                                                           C ENABLED  VALIDATED
+
+NOTIFICATION
+NN_NOTIFICATION_CASE_ID                                                                                                          C ENABLED  VALIDATED
+
+NOTIFICATION
+NN_NOTIFICATION_CHANNEL                                                                                                          C ENABLED  VALIDATED
+
+NOTIFICATION
+NN_NOTIFICATION_MESSAGE_TEXT                                                                                                     C ENABLED  VALIDATED
+
+NOTIFICATION
+NN_NOTIFICATION_NOTIFICATION_ID                                                                                                  C ENABLED  VALIDATED
+
+NOTIFICATION
+NN_NOTIFICATION_RECIPIENT                                                                                                        C ENABLED  VALIDATED
+
+NOTIFICATION
+NN_NOTIFICATION_SCHEDULED_AT                                                                                                     C ENABLED  VALIDATED
+
+NOTIFICATION
+NN_NOTIFICATION_STATUS                                                                                                           C ENABLED  VALIDATED
+
+NOTIFICATION
+PK_NOTIFICATION                                                                                                                  P ENABLED  VALIDATED
+
+NOTIFICATION
+FK_NOTIFICATION_CASE                                                                                                             R ENABLED  VALIDATED
+
+NOTIFICATION
+FK_NOTIFICATION_RELATIVE                                                                                                         R ENABLED  VALIDATED
+
+RELATIVE
+CK_RELATIVE_EMAIL                                                                                                                C ENABLED  VALIDATED
+
+RELATIVE
+CK_RELATIVE_ID_NUMBER                                                                                                            C ENABLED  VALIDATED
+
+RELATIVE
+CK_RELATIVE_PHONE                                                                                                                C ENABLED  VALIDATED
+
+RELATIVE
+NN_RELATIVE_FULL_NAME                                                                                                            C ENABLED  VALIDATED
+
+RELATIVE
+NN_RELATIVE_ID_NUMBER                                                                                                            C ENABLED  VALIDATED
+
+RELATIVE
+NN_RELATIVE_PHONE                                                                                                                C ENABLED  VALIDATED
+
+RELATIVE
+NN_RELATIVE_RELATIVE_ID                                                                                                          C ENABLED  VALIDATED
+
+RELATIVE
+PK_RELATIVE                                                                                                                      P ENABLED  VALIDATED
+
+RELATIVE
+UQ_RELATIVE_ID_NUMBER                                                                                                            U ENABLED  VALIDATED
+
+STATE
+NN_STATE_STATE_ID                                                                                                                C ENABLED  VALIDATED
+
+STATE
+NN_STATE_STATE_NAME                                                                                                              C ENABLED  VALIDATED
+
+STATE
+PK_STATE                                                                                                                         P ENABLED  VALIDATED
+
+STATE
+UQ_STATE_STATE_NAME                                                                                                              U ENABLED  VALIDATED
+
+
+89 rows selected.
+
+SQL>
+SQL> SPOOL OFF

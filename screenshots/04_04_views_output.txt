@@ -1,0 +1,167 @@
+SQL>
+SQL> SELECT TO_CHAR(SYSDATE,'YYYY-MM-DD HH24:MI:SS') AS run_datetime,
+  2         SYS_CONTEXT('USERENV','CON_NAME')     AS pdb_name,
+  3         SYS_CONTEXT('USERENV','SESSION_USER') AS session_user
+  4  FROM dual;
+
+RUN_DATETIME
+-------------------
+PDB_NAME
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SESSION_USER
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+2026-12-13 09:19:42
+I_28278_KINTRACE_DB
+UMWARIWASE_ADMIN
+
+
+1 row selected.
+
+SQL>
+SQL> -- Task 6: Four views.
+SQL>
+SQL> -- (1) REPORTING VIEW: joins five tables into one readable result
+SQL> -- for the administrator.
+SQL> CREATE OR REPLACE VIEW vw_case_report AS
+  2  SELECT fc.case_id,
+  3         dp.person_id,
+  4         dp.full_name,
+  5         dp.id_number,
+  6         dp.gender,
+  7         dp.age_min,
+  8         dp.age_max,
+  9         st.state_name           AS found_state,
+ 10         lo.municipality_or_zone AS found_municipality,
+ 11         fa.facility_name,
+ 12         fa.facility_type,
+ 13         fa.city                 AS facility_city,
+ 14         fc.registered_at,
+ 15         fc.claim_status,
+ 16         fc.claimed_at
+ 17  FROM   forensic_case   fc
+ 18  JOIN   deceased_person dp ON dp.person_id   = fc.person_id
+ 19  JOIN   location        lo ON lo.location_id = fc.location_id
+ 20  JOIN   state           st ON st.state_id    = lo.state_id
+ 21  JOIN   facility        fa ON fa.facility_id = fc.facility_id;
+
+View VW_CASE_REPORT created.
+
+SQL>
+SQL> -- (2) SUMMARY VIEW (GROUP BY): cases per facility,
+SQL> -- split by claim status.
+SQL> CREATE OR REPLACE VIEW vw_facility_summary AS
+  2  SELECT fa.facility_id,
+  3         fa.facility_name,
+  4         fa.facility_type,
+  5         COUNT(fc.case_id) AS total_cases,
+  6         COUNT(CASE WHEN fc.claim_status = 'UNCLAIMED' THEN 1 END)
+  7             AS unclaimed_cases,
+  8         COUNT(CASE WHEN fc.claim_status = 'CLAIMED' THEN 1 END)
+  9             AS claimed_cases,
+ 10         MIN(fc.registered_at) AS first_registration
+ 11  FROM   facility fa
+ 12  LEFT   JOIN forensic_case fc ON fc.facility_id = fa.facility_id
+ 13  GROUP  BY fa.facility_id, fa.facility_name, fa.facility_type;
+
+View VW_FACILITY_SUMMARY created.
+
+SQL>
+SQL> -- (3) PROTECTED VIEW, WITH READ ONLY:
+SQL> -- The only information a verified visitor may see
+SQL> -- (name and hospital or mortuary).
+SQL> -- READ ONLY is used because this view is for looking up information,
+SQL> -- never for changing data. It does not show ID numbers or relatives.
+SQL> CREATE OR REPLACE VIEW vw_public_deceased_info AS
+  2  SELECT dp.person_id,
+  3         dp.full_name,
+  4         fa.facility_name,
+  5         fa.facility_type,
+  6         fa.city,
+  7         fc.claim_status
+  8  FROM   forensic_case   fc
+  9  JOIN   deceased_person dp ON dp.person_id   = fc.person_id
+ 10  JOIN   facility        fa ON fa.facility_id = fc.facility_id
+ 11  WITH READ ONLY;
+
+View VW_PUBLIC_DECEASED_INFO created.
+
+SQL>
+SQL> -- (4) WORK VIEW, WITH READ ONLY:
+SQL> -- Unclaimed cases older than 24 hours with the number of
+SQL> -- registered relatives. This supports the automatic notification
+SQL> -- step planned for Phase V.
+SQL> CREATE OR REPLACE VIEW vw_unclaimed_over_24h AS
+  2  SELECT fc.case_id,
+  3         dp.person_id,
+  4         dp.full_name,
+  5         fa.facility_name,
+  6         fc.registered_at,
+  7         (SELECT COUNT(*)
+  8          FROM deceased_relative dr
+  9          WHERE dr.person_id = dp.person_id) AS relatives_registered
+ 10  FROM   forensic_case   fc
+ 11  JOIN   deceased_person dp ON dp.person_id = fc.person_id
+ 12  JOIN   facility        fa ON fa.facility_id = fc.facility_id
+ 13  WHERE  fc.claim_status = 'UNCLAIMED'
+ 14  AND    fc.registered_at < SYSTIMESTAMP - INTERVAL '24' HOUR
+ 15  WITH READ ONLY;
+
+View VW_UNCLAIMED_OVER_24H created.
+
+SQL>
+SQL> PROMPT
+
+SQL> PROMPT == Query each view (only first rows) ==
+== Query each view (only first rows) ==
+SQL>
+SQL> SELECT * FROM vw_case_report
+  2  WHERE ROWNUM <= 5;
+
+0 rows selected.
+
+SQL>
+SQL> SELECT * FROM vw_facility_summary
+  2  ORDER BY facility_id;
+
+0 rows selected.
+
+SQL>
+SQL> SELECT * FROM vw_public_deceased_info
+  2  WHERE ROWNUM <= 5;
+
+0 rows selected.
+
+SQL>
+SQL> SELECT * FROM vw_unclaimed_over_24h
+  2  WHERE ROWNUM <= 5;
+
+0 rows selected.
+
+SQL>
+SQL> PROMPT
+
+SQL> PROMPT == Proof: a protected view rejects changes (expected ORA-42399) ==
+== Proof: a protected view rejects changes (expected ORA-42399) ==
+SQL>
+SQL> DELETE FROM vw_public_deceased_info
+  2  WHERE ROWNUM = 1;
+
+Error starting at line : 126 in command -
+DELETE FROM vw_public_deceased_info
+WHERE ROWNUM = 1
+Error at Command Line : 126 Column : 13
+Error report -
+SQL Error: ORA-42399: cannot perform a DML operation on a read-only view
+
+https://docs.oracle.com/error-help/db/ora-42399/42399.0000 - "cannot perform a DML operation on a read-only view"
+*Cause:    An attempt was made to insert, delete, or update row(s) of a
+           view created with read-only option. DML operations on such views
+           are explicitly prohibited.
+*Action:   Perform the desired DML operation on the view's underlying base
+           table or issue ALTER VIEW ... READ WRITE command to make the
+           view updatable.
+
+More Details :
+https://docs.oracle.com/error-help/db/ora-42399/
+SQL>
+SQL> SPOOL OFF

@@ -1,0 +1,218 @@
+SQL> 
+SQL> SELECT TO_CHAR(SYSDATE,'YYYY-MM-DD HH24:MI:SS') AS run_datetime,
+  2         SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
+  3         SYS_CONTEXT('USERENV','SESSION_USER') AS session_user
+  4  FROM dual;
+
+RUN_DATETIME
+-------------------
+PDB_NAME
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SESSION_USER                                                                                                                                                                                                                
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+2026-12-13 09:04:20 
+I_28278_KINTRACE_DB                                                                                                                                                                                                         
+UMWARIWASE_ADMIN                                                                                                                                                                                                            
+
+
+1 row selected. 
+
+SQL> 
+SQL> PROMPT == STATE ==
+== STATE ==
+SQL> CREATE TABLE state (
+  2    state_id NUMBER(5) GENERATED ALWAYS AS IDENTITY,
+  3    state_name VARCHAR2(50)
+  4      CONSTRAINT nn_state_state_name NOT NULL
+  5  ) TABLESPACE KINTRACE_DATA;
+
+Table STATE created.
+
+SQL> 
+SQL> PROMPT == LOCATION ==
+== LOCATION ==
+SQL> CREATE TABLE location (
+  2    location_id NUMBER(6) GENERATED ALWAYS AS IDENTITY,
+  3    state_id NUMBER(5)
+  4      CONSTRAINT nn_location_state_id NOT NULL,
+  5    municipality_or_zone VARCHAR2(60)
+  6  ) TABLESPACE KINTRACE_DATA;
+
+Table LOCATION created.
+
+SQL> 
+SQL> PROMPT == FACILITY ==
+== FACILITY ==
+SQL> CREATE TABLE facility (
+  2    facility_id NUMBER(4) GENERATED ALWAYS AS IDENTITY,
+  3    facility_name VARCHAR2(100)
+  4      CONSTRAINT nn_facility_facility_name NOT NULL,
+  5    facility_type VARCHAR2(10)
+  6      CONSTRAINT nn_facility_facility_type NOT NULL,
+  7    city VARCHAR2(50)
+  8      CONSTRAINT nn_facility_city NOT NULL
+  9  ) TABLESPACE KINTRACE_DATA;
+
+Table FACILITY created.
+
+SQL> 
+SQL> PROMPT == DECEASED_PERSON ==
+== DECEASED_PERSON ==
+SQL> CREATE TABLE deceased_person (
+  2    person_id NUMBER(10) GENERATED ALWAYS AS IDENTITY,
+  3    full_name VARCHAR2(120)
+  4      CONSTRAINT nn_deceased_person_full_name NOT NULL,
+  5    id_number VARCHAR2(16)
+  6      CONSTRAINT nn_deceased_person_id_number NOT NULL,
+  7    gender VARCHAR2(30)
+  8      CONSTRAINT nn_deceased_person_gender NOT NULL,
+  9    birth_year NUMBER(4),
+ 10    age_min NUMBER(3),
+ 11    age_max NUMBER(3),
+ 12    birth_state_id NUMBER(5),
+ 13    electoral_state_id NUMBER(5),
+ 14    complexion VARCHAR2(40),
+ 15    height_m NUMBER(3,2),
+ 16    hair VARCHAR2(100),
+ 17    skin VARCHAR2(50),
+ 18    teeth VARCHAR2(500),
+ 19    facial_hair VARCHAR2(150),
+ 20    eyes VARCHAR2(80)
+ 21  ) TABLESPACE KINTRACE_DATA;
+
+Table DECEASED_PERSON created.
+
+SQL> 
+SQL> PROMPT == FORENSIC_CASE ==
+== FORENSIC_CASE ==
+SQL> CREATE TABLE forensic_case (
+  2    case_id NUMBER(10) GENERATED ALWAYS AS IDENTITY,
+  3    person_id NUMBER(10)
+  4      CONSTRAINT nn_forensic_case_person_id NOT NULL,
+  5    location_id NUMBER(6)
+  6      CONSTRAINT nn_forensic_case_location_id NOT NULL,
+  7    facility_id NUMBER(4)
+  8      CONSTRAINT nn_forensic_case_facility_id NOT NULL,
+  9    admission_year NUMBER(4),
+ 10    admission_identity VARCHAR2(30),
+ 11    record_capture_date DATE
+ 12      CONSTRAINT nn_forensic_case_record_capture_date NOT NULL,
+ 13    registered_at TIMESTAMP DEFAULT SYSTIMESTAMP
+ 14      CONSTRAINT nn_forensic_case_registered_at NOT NULL,
+ 15    claim_status VARCHAR2(10) DEFAULT 'UNCLAIMED'
+ 16      CONSTRAINT nn_forensic_case_claim_status NOT NULL,
+ 17    claimed_at TIMESTAMP
+ 18  ) TABLESPACE KINTRACE_DATA;
+
+Table FORENSIC_CASE created.
+
+SQL> 
+SQL> PROMPT == IDENTIFYING_MARK ==
+== IDENTIFYING_MARK ==
+SQL> CREATE TABLE identifying_mark (
+  2    mark_id NUMBER(10) GENERATED ALWAYS AS IDENTITY,
+  3    person_id NUMBER(10)
+  4      CONSTRAINT nn_identifying_mark_person_id NOT NULL,
+  5    mark_type VARCHAR2(10)
+  6      CONSTRAINT nn_identifying_mark_mark_type NOT NULL,
+  7    description VARCHAR2(500)
+  8  ) TABLESPACE KINTRACE_DATA;
+
+Table IDENTIFYING_MARK created.
+
+SQL> 
+SQL> PROMPT == BELONGING ==
+== BELONGING ==
+SQL> CREATE TABLE belonging (
+  2    belonging_id NUMBER(10) GENERATED ALWAYS AS IDENTITY,
+  3    case_id NUMBER(10)
+  4      CONSTRAINT nn_belonging_case_id NOT NULL,
+  5    belonging_type VARCHAR2(25)
+  6      CONSTRAINT nn_belonging_belonging_type NOT NULL,
+  7    description VARCHAR2(500)
+  8  ) TABLESPACE KINTRACE_DATA;
+
+Table BELONGING created.
+
+SQL> 
+SQL> PROMPT == RELATIVE ==
+== RELATIVE ==
+SQL> CREATE TABLE relative (
+  2    relative_id NUMBER(10) GENERATED ALWAYS AS IDENTITY,
+  3    full_name VARCHAR2(120)
+  4      CONSTRAINT nn_relative_full_name NOT NULL,
+  5    id_number VARCHAR2(16)
+  6      CONSTRAINT nn_relative_id_number NOT NULL,
+  7    phone VARCHAR2(20)
+  8      CONSTRAINT nn_relative_phone NOT NULL,
+  9    email VARCHAR2(120)
+ 10  ) TABLESPACE KINTRACE_DATA;
+
+Table RELATIVE created.
+
+SQL> 
+SQL> PROMPT == DECEASED_RELATIVE ==
+== DECEASED_RELATIVE ==
+SQL> CREATE TABLE deceased_relative (
+  2    person_id NUMBER(10)
+  3      CONSTRAINT nn_deceased_relative_person_id NOT NULL,
+  4    relative_id NUMBER(10)
+  5      CONSTRAINT nn_deceased_relative_relative_id NOT NULL,
+  6    relationship VARCHAR2(10)
+  7      CONSTRAINT nn_deceased_relative_relationship NOT NULL
+  8  ) TABLESPACE KINTRACE_DATA;
+
+Table DECEASED_RELATIVE created.
+
+SQL> 
+SQL> PROMPT == NOTIFICATION ==
+== NOTIFICATION ==
+SQL> CREATE TABLE notification (
+  2    notification_id NUMBER(10) GENERATED ALWAYS AS IDENTITY,
+  3    case_id NUMBER(10)
+  4      CONSTRAINT nn_notification_case_id NOT NULL,
+  5    relative_id NUMBER(10),
+  6    channel VARCHAR2(5) DEFAULT 'SMS'
+  7      CONSTRAINT nn_notification_channel NOT NULL,
+  8    recipient VARCHAR2(120)
+  9      CONSTRAINT nn_notification_recipient NOT NULL,
+ 10    message_text VARCHAR2(500)
+ 11      CONSTRAINT nn_notification_message_text NOT NULL,
+ 12    status VARCHAR2(10) DEFAULT 'PENDING'
+ 13      CONSTRAINT nn_notification_status NOT NULL,
+ 14    scheduled_at TIMESTAMP DEFAULT SYSTIMESTAMP
+ 15      CONSTRAINT nn_notification_scheduled_at NOT NULL,
+ 16    sent_at TIMESTAMP
+ 17  ) TABLESPACE KINTRACE_DATA;
+
+Table NOTIFICATION created.
+
+SQL> 
+SQL> PROMPT == VERIFY TABLES ==
+== VERIFY TABLES ==
+SQL> SELECT table_name, tablespace_name
+  2  FROM user_tables
+  3  WHERE table_name IN (
+  4   'STATE','LOCATION','FACILITY','DECEASED_PERSON',
+  5   'FORENSIC_CASE','IDENTIFYING_MARK','BELONGING',
+  6   'RELATIVE','DECEASED_RELATIVE','NOTIFICATION'
+  7  )
+  8  ORDER BY table_name;
+
+TABLE_NAME                                                                                                                       TABLESPACE_NAME               
+-------------------------------------------------------------------------------------------------------------------------------- ------------------------------
+BELONGING                                                                                                                        KINTRACE_DATA                 
+DECEASED_PERSON                                                                                                                  KINTRACE_DATA                 
+DECEASED_RELATIVE                                                                                                                KINTRACE_DATA                 
+FACILITY                                                                                                                         KINTRACE_DATA                 
+FORENSIC_CASE                                                                                                                    KINTRACE_DATA                 
+IDENTIFYING_MARK                                                                                                                 KINTRACE_DATA                 
+LOCATION                                                                                                                         KINTRACE_DATA                 
+NOTIFICATION                                                                                                                     KINTRACE_DATA                 
+RELATIVE                                                                                                                         KINTRACE_DATA                 
+STATE                                                                                                                            KINTRACE_DATA                 
+
+10 rows selected. 
+
+SQL> 
+SQL> SPOOL OFF
