@@ -1,0 +1,104 @@
+SQL> 
+SQL> PROMPT ============================================================
+============================================================
+SQL> PROMPT KINTRACE - TASK 2: CREATE PDB ADMINISTRATOR
+KINTRACE - TASK 2: CREATE PDB ADMINISTRATOR
+SQL> PROMPT ============================================================
+============================================================
+SQL> 
+SQL> PROMPT == Verify current user and container ==
+== Verify current user and container ==
+SQL> 
+SQL> SHOW USER
+USER is "SYS"
+SQL> SHOW CON_NAME
+CON_NAME 
+------------------------------
+CDB$ROOT
+SQL> 
+SQL> PROMPT == Switch into the KinTrace PDB ==
+== Switch into the KinTrace PDB ==
+SQL> 
+SQL> ALTER SESSION SET CONTAINER = i_28278_kintrace_db;
+
+Session altered.
+
+SQL> 
+SQL> PROMPT == Verify the active PDB ==
+== Verify the active PDB ==
+SQL> 
+SQL> SELECT SYS_CONTEXT('USERENV','CON_NAME') AS container,
+  2         SYS_CONTEXT('USERENV','SESSION_USER') AS session_user
+  3  FROM dual;
+
+CONTAINER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SESSION_USER                                                                                                                                                                                            
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+I_28278_KINTRACE_DB                                                                                                                                                                                     
+SYS                                                                                                                                                                                                     
+
+
+1 row selected. 
+
+SQL> 
+SQL> PROMPT == Create the KinTrace administrator ==
+== Create the KinTrace administrator ==
+SQL> 
+SQL> CREATE USER umwariwase_admin
+  2  IDENTIFIED BY umwariwase;
+
+User UMWARIWASE_ADMIN created.
+
+SQL> 
+SQL> PROMPT == Grant DBA privileges ==
+== Grant DBA privileges ==
+SQL> 
+SQL> GRANT DBA TO umwariwase_admin;
+
+Grant succeeded.
+
+SQL> 
+SQL> PROMPT == Verify user creation ==
+== Verify user creation ==
+SQL> 
+SQL> SELECT username,
+  2         account_status,
+  3         created
+  4  FROM dba_users
+  5  WHERE username = 'UMWARIWASE_ADMIN';
+
+USERNAME                                                                                                                         ACCOUNT_STATUS                   CREATED  
+-------------------------------------------------------------------------------------------------------------------------------- -------------------------------- ---------
+UMWARIWASE_ADMIN                                                                                                                 OPEN                             13-DEC-26
+
+1 row selected. 
+
+SQL> 
+SQL> PROMPT == Verify granted roles ==
+== Verify granted roles ==
+SQL> 
+SQL> SELECT grantee,
+  2         granted_role
+  3  FROM dba_role_privs
+  4  WHERE grantee = 'UMWARIWASE_ADMIN';
+
+GRANTEE
+--------------------------------------------------------------------------------------------------------------------------------
+GRANTED_ROLE                                                                                                                    
+--------------------------------------------------------------------------------------------------------------------------------
+UMWARIWASE_ADMIN                                                                                                                 
+DBA                                                                                                                             
+
+
+1 row selected. 
+
+SQL> 
+SQL> PROMPT ============================================================
+============================================================
+SQL> PROMPT TASK 2 USER CREATION COMPLETED
+TASK 2 USER CREATION COMPLETED
+SQL> PROMPT ============================================================
+============================================================
+SQL> 
+SQL> SPOOL OFF
