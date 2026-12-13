@@ -1,8 +1,12 @@
 
--- ============================================================
--- KINTRACE - PHASE VI
--- TASK 10: AUDIT QUERIES
--- ============================================================
+-- ============================================================================
+-- phase6_audit_queries.sql - Phase VI Task 10: Audit and holiday queries
+-- Name       : Umwariwase Ineza Ange
+-- Student ID : 28278
+-- Group      : i
+-- Project    : KinTrace (Deceased Body Identification and Relative Tracing)
+-- Course     : INSY 8311 - Database Development with PL/SQL (Final Exam, Phase VI)
+-- ============================================================================
 -- Purpose:
 -- Display audit activity, audit summaries and upcoming holidays.
 --
@@ -10,7 +14,7 @@
 -- Run using the KINTRACE_ADMIN connection.
 -- Correct PDB: I_28278_KINTRACE_DB
 -- Execute using F5 (Run Script).
--- ============================================================
+-- ============================================================================
 
 SET ECHO ON
 SET FEEDBACK ON

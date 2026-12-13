@@ -1,3 +1,11 @@
+-- ============================================================================
+-- run_phase6.sql - Create all Phase VI triggers, auditing, and security objects
+-- Name       : Umwariwase Ineza Ange
+-- Student ID : 28278
+-- Group      : i
+-- Project    : KinTrace (Deceased Body Identification and Relative Tracing)
+-- Course     : INSY 8311 - Database Development with PL/SQL (Final Exam, Phase VI)
+-- ============================================================================
 -- Phase VI: creates everything in dependency order. Run from the repository root AFTER Phases IV and V.
 @plsql/triggers/01_create_holidays_audit.sql
 @plsql/triggers/02_pkg_kintrace_rules.sql

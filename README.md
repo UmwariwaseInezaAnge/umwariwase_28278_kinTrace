@@ -18,6 +18,19 @@
 | **Pluggable Database (PDB)** | `I_28278_KINTRACE_DB` (`localhost:1521/i_28278_kintrace_db`) |
 | **Schema Owner** | `UMWARIWASE_ADMIN` |
 
+### Quick Navigation by Phase (Phases 0–VII)
+
+| Phase | Milestone | Repository Locations |
+|---|---|---|
+| **Phase 0** | Research, Proposal & Dataset Selection | [docs/research/research_log.md](docs/research/research_log.md) · [docs/proposal/TraceKin_project_PROPOSAL.md](docs/proposal/TraceKin_project_PROPOSAL.md) · [data/dataset_card.md](data/dataset_card.md) · [docs/presentation/TraceKin_Phase_0_Presentation.pptx](docs/presentation/TraceKin_Phase_0_Presentation.pptx) |
+| **Phase I** | Business Process Modeling (UML Activity Diagram) | [docs/business_process/](docs/business_process/) |
+| **Phase II** | Logical Design, ERD & 3NF Normalization | [docs/design/normalization.md](docs/design/normalization.md) · [docs/design/erd.png](docs/design/erd.png) · [docs/design/data_dictionary.md](docs/design/data_dictionary.md) · [docs/design/data_quality_report.md](docs/design/data_quality_report.md) |
+| **Phase III** | Oracle 21c XE PDB, User, Tablespaces & OEM | [database/setup/](database/setup/) · `screenshots/03_*.png` |
+| **Phase IV** | Physical Tables, Constraints, Indexes, Views & ETL | [database/ddl/](database/ddl/) · [database/dml/](database/dml/) · [database/tests/](database/tests/) · [queries/phase4_test_queries.sql](queries/phase4_test_queries.sql) · `screenshots/04_*.png` |
+| **Phase V** | PL/SQL Functions, Procedures, Packages & Window Analytics | [plsql/README.md](plsql/README.md) · [plsql/functions/](plsql/functions/) · [plsql/procedures/](plsql/procedures/) · [plsql/packages/](plsql/packages/) · [plsql/analytics/](plsql/analytics/) · [tests/](tests/) · `screenshots/05_*.png` |
+| **Phase VI** | Triggers, Autonomous Auditing, TKPROF & RBAC Security | [plsql/triggers/](plsql/triggers/) · [plsql/security/](plsql/security/) · [queries/phase6_audit_queries.sql](queries/phase6_audit_queries.sql) · [trace/](trace/) · [docs/phase6_report.pdf](docs/phase6_report.pdf) · `screenshots/06_*.png` |
+| **Phase VII** | Live Innovation Web App, Data Pipeline & Final Slides | [innovation/](innovation/) · [docs/pipeline/data_pipeline.png](docs/pipeline/data_pipeline.png) · [docs/presentation/GroupI_28278_Umwariwase_KinTrace_presentation.pptx](docs/presentation/GroupI_28278_Umwariwase_KinTrace_presentation.pptx) |
+
 ---
 
 ## 2. Problem Statement & Objectives

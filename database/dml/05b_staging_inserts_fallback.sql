@@ -1,3 +1,11 @@
+-- ============================================================================
+-- 05b_staging_inserts_fallback.sql - Fallback staging data inserts (Phase IV)
+-- Name       : Umwariwase Ineza Ange
+-- Student ID : 28278
+-- Group      : i
+-- Project    : KinTrace (Deceased Body Identification and Relative Tracing)
+-- Course     : INSY 8311 - Database Development with PL/SQL (Final Exam, Phase IV)
+-- ============================================================================
 -- FALLBACK ONLY: use this if SQL*Loader / the Import wizard cannot be used. Same data as the CSV.
 -- Needs a UTF-8 console (Windows: chcp 65001 and set NLS_LANG=.AL32UTF8) so accents are kept.
 SET DEFINE OFF

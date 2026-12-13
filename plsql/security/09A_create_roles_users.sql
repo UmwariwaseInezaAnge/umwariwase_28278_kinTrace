@@ -1,6 +1,11 @@
 ﻿
 -- ============================================================================
--- PHASE VI - TASK 9A: CREATE ROLES AND USERS
+-- 09A_create_roles_users.sql - Phase VI Task 9A: Create roles and users
+-- Name       : Umwariwase Ineza Ange
+-- Student ID : 28278
+-- Group      : i
+-- Project    : KinTrace (Deceased Body Identification and Relative Tracing)
+-- Course     : INSY 8311 - Database Development with PL/SQL (Final Exam, Phase VI)
 -- Run using SYSDBA_XE in I_28278_KINTRACE_DB
 -- ============================================================================
 
