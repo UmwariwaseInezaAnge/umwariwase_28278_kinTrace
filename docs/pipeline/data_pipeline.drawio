@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-13T19:40:00.000Z" agent="KinTrace" version="24.0.0">
+  <diagram id="kintrace-pipeline" name="KinTrace Data Pipeline (Phases 0-VII)">
+    <mxGraphModel dx="1420" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="s1" value="1. Data Source (Phase 0, II)&#xa;Mexico Identified Not Returned (1,405 rows)&#xa;CDC 2024 Sample (500 rows)&#xa;data/raw/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="80" width="320" height="140" as="geometry"/></mxCell>
+        <mxCell id="s2" value="2. Quality Check &amp; Design (Phase II)&#xa;UNF -&gt; 1NF -&gt; 2NF -&gt; 3NF (10 core tables)&#xa;ERD + Data Dictionary + FK Delete Rules" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="420" y="80" width="320" height="140" as="geometry"/></mxCell>
+        <mxCell id="s3" value="3. Oracle 21c XE Database (Phase III)&#xa;PDB: I_28278_KINTRACE_DB&#xa;KINTRACE_DATA &amp; KINTRACE_IDX&#xa;ARCHIVELOG + OEM Express" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="800" y="80" width="320" height="140" as="geometry"/></mxCell>
+        <mxCell id="s4" value="4. Cleaning &amp; Loading (Phase IV)&#xa;1,405 staged -&gt; 24 cleaning steps&#xa;1,189 clean cases, 3,775 relatives&#xa;All constraints ENABLED VALIDATED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1180" y="80" width="320" height="140" as="geometry"/></mxCell>
+        <mxCell id="s5" value="5. PL/SQL Business Logic (Phase V)&#xa;6 Functions, 4 Procedures, 2 Packages&#xa;BULK COLLECT + FORALL + 5 Window Queries&#xa;111/111 TEST_LOG Pass" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#5B21B6;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="340" width="320" height="150" as="geometry"/></mxCell>
+        <mxCell id="s6" value="6. Rules, Security &amp; Auditing (Phase VI)&#xa;Weekday/Holiday Triggers + Compound Trigger&#xa;Autonomous AUDIT_LOG + Least-Privilege RBAC&#xa;SP_SEARCH_AUDIT (ORA-20105) + TKPROF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#5B21B6;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="420" y="340" width="320" height="150" as="geometry"/></mxCell>
+        <mxCell id="s7" value="7. Innovation Web App (Phase VII)&#xa;React + Express + Oracle Thin Mode&#xa;FIND SOMEONE (SP_VERIFY_VISITOR)&#xa;Privacy-Guarded Gemini AI Assistant" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#5B21B6;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="800" y="340" width="320" height="150" as="geometry"/></mxCell>
+        <mxCell id="s8" value="8. Final Results &amp; Decisions (Phase VII)&#xa;Verified Family Holding Location Disclosure&#xa;3,798 Bulk SMS Alerts (0.21s FORALL)&#xa;Live Analytics, Claims &amp; Audit Dashboards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#5B21B6;strokeColor=#3B0764;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1180" y="340" width="320" height="150" as="geometry"/></mxCell>
+        <mxCell id="e1" edge="1" source="s1" target="s2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" edge="1" source="s2" target="s3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" edge="1" source="s3" target="s4" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" edge="1" source="s4" target="s5" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" edge="1" source="s5" target="s6" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" edge="1" source="s6" target="s7" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" edge="1" source="s7" target="s8" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

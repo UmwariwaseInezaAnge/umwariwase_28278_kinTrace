@@ -1,0 +1,21 @@
+{
+  "name": "kintrace-server",
+  "version": "1.0.0",
+  "description": "KinTrace Secure Express + Oracle 21c XE + Gemini AI Backend",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@google/genai": "^0.14.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "oracledb": "^6.7.2"
+  }
+}
