@@ -1,0 +1,346 @@
+
+TKPROF: Release 21.0.0.0.0 - Development on Sun Dec 13 21:37:54 2026
+
+Copyright (c) 1982, 2021, Oracle and/or its affiliates.  All rights reserved.
+
+Trace file: C:\APP\SMILE\PRODUCT\21C\diag\rdbms\xe\xe\trace\xe_ora_13612_KT_TX2_BULK.trc
+Sort options: prsela  exeela  fchela  
+********************************************************************************
+count    = number of times OCI procedure was executed
+cpu      = cpu time in seconds executing 
+elapsed  = elapsed time in seconds executing
+disk     = number of physical reads of buffers from disk
+query    = number of buffers gotten for consistent read
+current  = number of buffers gotten in current mode (usually for update)
+rows     = number of rows processed by the fetch or execute call
+********************************************************************************
+
+SQL ID: fxrnmzb3qttga Plan Hash: 882091263
+
+INSERT INTO NOTIFICATION ( CASE_ID, RELATIVE_ID, CHANNEL, RECIPIENT, 
+  MESSAGE_TEXT, STATUS ) 
+VALUES
+ ( :B1 , :B2 , 'SMS', :B3 , :B4 , :B5 )
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      8      0.20       0.21         24       1314      14732        3798
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        9      0.20       0.21         24       1314      14732        3798
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         0          0          0  LOAD TABLE CONVENTIONAL  NOTIFICATION (cr=229 pr=18 pw=0 time=50994 us starts=1)
+       500        500        500   SEQUENCE  ISEQ$$_75726 (cr=27 pr=0 pw=0 time=2509 us starts=1)
+
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  asynch descriptor resize                        1        0.00          0.00
+  Disk file operations I/O                        3        0.00          0.00
+  db file sequential read                        24        0.00          0.00
+********************************************************************************
+
+SQL ID: 7qxpj36ywvgpx Plan Hash: 2688197632
+
+UPDATE NOTIFICATION SET STATUS = :B3 , SENT_AT = SYSTIMESTAMP 
+WHERE
+ STATUS = :B2 AND (:B1 IS NULL OR CASE_ID = :B1 )
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.06       0.13          0        235       4533        3798
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.06       0.13          0        235       4533        3798
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         0          0          0  UPDATE  NOTIFICATION (cr=235 pr=0 pw=0 time=128139 us starts=1)
+      3798       3798       3798   TABLE ACCESS BY INDEX ROWID BATCHED NOTIFICATION (cr=159 pr=0 pw=0 time=7368 us starts=1 cost=0 size=46 card=1)
+      3798       3798       3798    INDEX RANGE SCAN IDX_NOTIFICATION_STATUS_SCHEDULED (cr=24 pr=0 pw=0 time=2296 us starts=1 cost=0 size=0 card=1)(object id 75755)
+
+********************************************************************************
+
+SQL ID: 8g28f7bj37fuk Plan Hash: 2019347244
+
+SELECT FC.CASE_ID, R.RELATIVE_ID, R.PHONE, DP.FULL_NAME, FA.FACILITY_NAME, 
+  FA.CITY 
+FROM
+ FORENSIC_CASE FC JOIN DECEASED_PERSON DP ON DP.PERSON_ID = FC.PERSON_ID JOIN 
+  FACILITY FA ON FA.FACILITY_ID = FC.FACILITY_ID JOIN DECEASED_RELATIVE DR ON 
+  DR.PERSON_ID = DP.PERSON_ID JOIN RELATIVE R ON R.RELATIVE_ID = 
+  DR.RELATIVE_ID WHERE FC.CLAIM_STATUS = :B4 AND FC.REGISTERED_AT <= 
+  SYSTIMESTAMP - NUMTODSINTERVAL( :B3 , 'HOUR' ) AND (:B2 IS NULL OR 
+  FC.CASE_ID = :B2 ) AND ( SELECT COUNT(*) FROM DECEASED_RELATIVE X WHERE 
+  X.PERSON_ID = DP.PERSON_ID ) >= :B1 AND NOT EXISTS ( SELECT 1 FROM 
+  NOTIFICATION N WHERE N.CASE_ID = FC.CASE_ID AND N.RELATIVE_ID = 
+  R.RELATIVE_ID ) ORDER BY FC.CASE_ID, R.RELATIVE_ID
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.02       0.03          0          0          0           0
+Fetch        8      0.01       0.03          0       1419          0        3798
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total       10      0.04       0.06          0       1419          0        3798
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+      3798       3798       3798  SORT ORDER BY (cr=1419 pr=0 pw=0 time=31191 us starts=1 cost=23 size=1380 card=10)
+      3798       3798       3798   HASH JOIN  (cr=1419 pr=0 pw=0 time=29104 us starts=1 cost=11 size=138 card=1)
+      3798       3798       3798    NESTED LOOPS  (cr=1413 pr=0 pw=0 time=24197 us starts=1 cost=11 size=138 card=1)
+      3798       3798       3798     NESTED LOOPS  (cr=1413 pr=0 pw=0 time=23181 us starts=1 cost=11 size=138 card=1)
+      3798       3798       3798      STATISTICS COLLECTOR  (cr=1413 pr=0 pw=0 time=22546 us starts=1)
+      3798       3798       3798       NESTED LOOPS ANTI (cr=1413 pr=0 pw=0 time=23061 us starts=1 cost=10 size=106 card=1)
+      3798       3798       3798        HASH JOIN  (cr=1412 pr=0 pw=0 time=18081 us starts=1 cost=10 size=80 card=1)
+      3798       3798       3798         NESTED LOOPS  (cr=1367 pr=0 pw=0 time=10693 us starts=1 cost=10 size=80 card=1)
+      3798       3798       3798          STATISTICS COLLECTOR  (cr=1367 pr=0 pw=0 time=10186 us starts=1)
+      3798       3798       3798           HASH JOIN  (cr=1367 pr=0 pw=0 time=9746 us starts=1 cost=9 size=62 card=1)
+      1187       1187       1187            NESTED LOOPS  (cr=1342 pr=0 pw=0 time=5898 us starts=1 cost=9 size=62 card=1)
+      1187       1187       1187             STATISTICS COLLECTOR  (cr=1342 pr=0 pw=0 time=5897 us starts=1)
+      1187       1187       1187              NESTED LOOPS  (cr=1342 pr=0 pw=0 time=8052 us starts=1 cost=8 size=54 card=1)
+      1187       1187       1187               TABLE ACCESS FULL FORENSIC_CASE (cr=15 pr=0 pw=0 time=1633 us starts=1 cost=5 size=96 card=3)
+      1187       1187       1187               TABLE ACCESS BY INDEX ROWID DECEASED_PERSON (cr=1327 pr=0 pw=0 time=5325 us starts=1187 cost=1 size=22 card=1)
+      1187       1187       1187                INDEX UNIQUE SCAN PK_DECEASED_PERSON (cr=140 pr=0 pw=0 time=4007 us starts=1187 cost=0 size=0 card=1)(object id 75734)
+      1187       1187       1187                 SORT AGGREGATE (cr=103 pr=0 pw=0 time=2678 us starts=1187)
+      3798       3798       3798                  INDEX RANGE SCAN PK_DECEASED_RELATIVE (cr=103 pr=0 pw=0 time=1341 us starts=1187 cost=2 size=12 card=3)(object id 75741)
+         0          0          0             INDEX RANGE SCAN PK_DECEASED_RELATIVE (cr=0 pr=0 pw=0 time=0 us starts=0 cost=1 size=24 card=3)(object id 75741)
+      3804       3804       3804            INDEX FAST FULL SCAN PK_DECEASED_RELATIVE (cr=25 pr=0 pw=0 time=188 us starts=1 cost=1 size=24 card=3)(object id 75741)
+         0          0          0          TABLE ACCESS BY INDEX ROWID RELATIVE (cr=0 pr=0 pw=0 time=0 us starts=0 cost=1 size=18 card=1)
+         0          0          0           INDEX UNIQUE SCAN PK_RELATIVE (cr=0 pr=0 pw=0 time=0 us starts=0 cost=0 size=0 card=1)(object id 75739)
+      3775       3775       3775         TABLE ACCESS FULL RELATIVE (cr=45 pr=0 pw=0 time=21228 us starts=1 cost=1 size=18 card=1)
+         0          0          0        TABLE ACCESS BY INDEX ROWID BATCHED NOTIFICATION (cr=1 pr=0 pw=0 time=1974 us starts=3798 cost=0 size=26 card=1)
+         0          0          0         INDEX RANGE SCAN IDX_NOTIFICATION_CASE_ID (cr=1 pr=0 pw=0 time=688 us starts=3798 cost=0 size=0 card=1)(object id 75751)
+         0          0          0      INDEX UNIQUE SCAN PK_FACILITY (cr=0 pr=0 pw=0 time=0 us starts=0 cost=0 size=0 card=1)(object id 75732)
+         0          0          0     TABLE ACCESS BY INDEX ROWID FACILITY (cr=0 pr=0 pw=0 time=0 us starts=0 cost=1 size=32 card=1)
+         8          8          8    TABLE ACCESS FULL FACILITY (cr=6 pr=0 pw=0 time=114 us starts=1 cost=1 size=32 card=1)
+
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  PGA memory operation                           50        0.00          0.00
+********************************************************************************
+
+DECLARE
+  v_created PLS_INTEGER;
+  v_sent    PLS_INTEGER;
+BEGIN
+  pkg_kintrace_notify.generate_notifications(p_case_id => NULL, p_dispatch => 'Y', p_created => v_created, p_sent => v_sent);
+  DBMS_OUTPUT.PUT_LINE('TX2_BULK: created=' || v_created || ' sent=' || v_sent);
+END;
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.01          0          0          0           1
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.01       0.01          0          0          0           1
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109  
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  log file sync                                   1        0.00          0.00
+  PGA memory operation                            1        0.00          0.00
+  SQL*Net message to client                       1        0.00          0.00
+  SQL*Net message from client                     1        0.00          0.00
+********************************************************************************
+
+SQL ID: 029nn7xxgzhrs Plan Hash: 0
+
+BEGIN DBMS_MONITOR.SESSION_TRACE_ENABLE(waits => TRUE, binds => FALSE); END;
+ 
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        0      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           1
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        1      0.00       0.00          0          0          0           1
+
+Misses in library cache during parse: 0
+Optimizer mode: ALL_ROWS
+Parsing user id: 109  
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  SQL*Net message to client                       1        0.00          0.00
+  SQL*Net message from client                     1        0.00          0.00
+  PGA memory operation                            4        0.00          0.00
+********************************************************************************
+
+SQL ID: fcx2hxwbg8rzz Plan Hash: 0
+
+BEGIN DBMS_MONITOR.SESSION_TRACE_DISABLE; END;
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           1
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.00       0.00          0          0          0           1
+
+Misses in library cache during parse: 0
+Optimizer mode: ALL_ROWS
+Parsing user id: 109  
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  PGA memory operation                            2        0.00          0.00
+********************************************************************************
+
+SQL ID: 9babjv8yq8ru3 Plan Hash: 0
+
+BEGIN DBMS_OUTPUT.GET_LINES(:LINES, :NUMLINES); END;
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        2      0.00       0.00          0          0          0           0
+Execute      2      0.00       0.00          0          0          0           2
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        4      0.00       0.00          0          0          0           2
+
+Misses in library cache during parse: 0
+Optimizer mode: ALL_ROWS
+Parsing user id: 109  
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  PGA memory operation                            1        0.00          0.00
+  SQL*Net message to client                       2        0.00          0.00
+  SQL*Net message from client                     2        0.00          0.00
+********************************************************************************
+
+SQL ID: 8ggw94h7mvxd7 Plan Hash: 0
+
+COMMIT
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          1           0
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.00       0.00          0          0          1           0
+
+Misses in library cache during parse: 0
+Parsing user id: 109     (recursive depth: 1)
+********************************************************************************
+
+SQL ID: dwcsurvqx1yxq Plan Hash: 0
+
+SAVEPOINT SP_GENERATE
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.00       0.00          0          0          0           0
+
+Misses in library cache during parse: 0
+Parsing user id: 109     (recursive depth: 1)
+
+
+
+********************************************************************************
+
+OVERALL TOTALS FOR ALL NON-RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        4      0.00       0.00          0          0          0           0
+Execute      5      0.00       0.01          0          0          0           5
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        9      0.01       0.01          0          0          0           5
+
+Misses in library cache during parse: 1
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  SQL*Net message to client                       4        0.00          0.00
+  SQL*Net message from client                     4        0.00          0.00
+  PGA memory operation                            8        0.00          0.00
+  log file sync                                   1        0.00          0.00
+
+
+OVERALL TOTALS FOR ALL RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse       31      0.00       0.00          0          0          2           0
+Execute    231      0.31       0.41         24       1754      19655        7791
+Fetch       37      0.01       0.03          0       1492          0        3823
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total      299      0.33       0.45         24       3246      19657       11614
+
+Misses in library cache during parse: 4
+Misses in library cache during execute: 4
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  PGA memory operation                           50        0.00          0.00
+  asynch descriptor resize                        1        0.00          0.00
+  Disk file operations I/O                        3        0.00          0.00
+  db file sequential read                        24        0.00          0.00
+
+    9  user  SQL statements in session.
+   12  internal SQL statements in session.
+   21  SQL statements in session.
+********************************************************************************
+Trace file: C:\APP\SMILE\PRODUCT\21C\diag\rdbms\xe\xe\trace\xe_ora_13612_KT_TX2_BULK.trc
+Trace file compatibility: 12.2.0.0
+Sort options: prsela  exeela  fchela  
+       1  session in tracefile.
+       9  user  SQL statements in trace file.
+      12  internal SQL statements in trace file.
+      21  SQL statements in trace file.
+      20  unique SQL statements in trace file.
+     819  lines in trace file.
+       0  elapsed seconds in trace file.
+
+
